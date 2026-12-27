@@ -1,3 +1,4 @@
+import csv
 import json
 import time
 from pathlib import Path
@@ -6,6 +7,7 @@ import yfinance as yf
 
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
+SAMPLE_FILE = Path(__file__).resolve().parents[2] / "data" / "sample" / "prices.csv"
 CACHE_TTL_SECONDS = 24 * 60 * 60
 
 
@@ -45,6 +47,32 @@ def _download_yahoo_prices(symbol, canonical_ticker, period, interval):
     return prices
 
 
+def _load_sample_prices(canonical_ticker):
+    prices = []
+
+    with SAMPLE_FILE.open("r", encoding="utf-8") as file:
+        reader = csv.DictReader(file)
+
+        for row in reader:
+            if row["ticker"] == canonical_ticker:
+                prices.append(
+                    {
+                        "date": row["date"],
+                        "ticker": row["ticker"],
+                        "open": float(row["open"]),
+                        "high": float(row["high"]),
+                        "low": float(row["low"]),
+                        "close": float(row["close"]),
+                        "volume": int(row["volume"]),
+                    }
+                )
+
+    if not prices:
+        raise ValueError(f"No sample data for {canonical_ticker}")
+
+    return prices
+
+
 def fetch_yahoo_prices(
     symbol: str,
     canonical_ticker: str,
@@ -72,15 +100,18 @@ def fetch_yahoo_prices(
     # Download fresh data from Yahoo Finance.
     try:
         prices = _download_yahoo_prices(symbol, canonical_ticker, period, interval)
+
     except Exception:
         if cached_prices is not None:
             return cached_prices, "cache"
-        raise
+
+        return _load_sample_prices(canonical_ticker), "sample"
 
     # Save the new data locally.
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache_file.write_text(json.dumps(prices), encoding="utf-8")
+
     except OSError:
         pass
 
