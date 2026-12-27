@@ -1,10 +1,12 @@
 import csv
 import json
+import logging
 import time
 from pathlib import Path
 
 import yfinance as yf
 
+logger = logging.getLogger(__name__)
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
 SAMPLE_FILE = Path(__file__).resolve().parents[2] / "data" / "sample" / "prices.csv"
@@ -102,6 +104,8 @@ def fetch_yahoo_prices(
         prices = _download_yahoo_prices(symbol, canonical_ticker, period, interval)
 
     except Exception:
+        logger.exception("Yahoo Finance download failed for %s", symbol)
+
         if cached_prices is not None:
             return cached_prices, "cache"
 
