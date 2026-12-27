@@ -7,6 +7,11 @@ It does not call Yahoo Finance and does not compute any indicator.
 import plotly.graph_objects as go
 from dash import Dash, Input, Output, dcc, html
 
+PAGE_STYLE = {"fontFamily": "Arial", "maxWidth": "1000px", "margin": "auto", "padding": "20px"}
+TABLE_STYLE = {"borderCollapse": "collapse", "marginTop": "20px"}
+CELL_STYLE = {"border": "1px solid #cccccc", "padding": "6px 12px", "textAlign": "center"}
+MESSAGE_STYLE = {"color": "#b35900"}
+
 
 def get_names(snapshot):
     """Return the instruments, then the benchmark at the end."""
@@ -65,9 +70,9 @@ def make_table_rows(snapshot):
 def make_table(rows):
     """Turn the rows into a simple HTML table."""
     columns = list(rows[0].keys())
-    header = html.Tr([html.Th(column) for column in columns])
-    body = [html.Tr([html.Td(row[column]) for column in columns]) for row in rows]
-    return html.Table([html.Thead(header), html.Tbody(body)])
+    header = html.Tr([html.Th(column, style=CELL_STYLE) for column in columns])
+    body = [html.Tr([html.Td(row[column], style=CELL_STYLE) for column in columns]) for row in rows]
+    return html.Table([html.Thead(header), html.Tbody(body)], style=TABLE_STYLE)
 
 
 def make_messages(snapshot):
@@ -104,11 +109,21 @@ def create_app(snapshot):
                 f"{' and '.join(snapshot['instruments'])} compared with {snapshot['benchmark']}"
             ),
             html.P(make_info(snapshot)),
-            html.Div([html.P(message) for message in make_messages(snapshot)], id="messages"),
-            dcc.Checklist(id="asset-filter", options=names, value=names, inline=True),
+            html.Div(
+                [html.P(message, style=MESSAGE_STYLE) for message in make_messages(snapshot)],
+                id="messages",
+            ),
+            dcc.Checklist(
+                id="asset-filter",
+                options=names,
+                value=names,
+                inline=True,
+                labelStyle={"marginRight": "15px"},
+            ),
             dcc.Graph(id="price-chart"),
             make_table(make_table_rows(snapshot)),
-        ]
+        ],
+        style=PAGE_STYLE,
     )
 
     @app.callback(Output("price-chart", "figure"), Input("asset-filter", "value"))
