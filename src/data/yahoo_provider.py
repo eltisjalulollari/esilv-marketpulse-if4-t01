@@ -1,12 +1,15 @@
+import json
+import time
+from pathlib import Path
+
 import yfinance as yf
 
 
-def fetch_yahoo_prices(
-    symbol: str,
-    canonical_ticker: str,
-    period: str = "1y",
-    interval: str = "1d",
-) -> tuple[list[dict], str]:
+CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
+CACHE_TTL_SECONDS = 24 * 60 * 60
+
+
+def _download_yahoo_prices(symbol, canonical_ticker, period, interval):
     ticker = yf.Ticker(symbol)
 
     df = ticker.history(
@@ -38,5 +41,47 @@ def fetch_yahoo_prices(
 
     if not prices:
         raise ValueError(f"No valid data available for {symbol}")
+
+    return prices
+
+
+def fetch_yahoo_prices(
+    symbol: str,
+    canonical_ticker: str,
+    period: str = "1y",
+    interval: str = "1d",
+) -> tuple[list[dict], str]:
+    cache_file = CACHE_DIR / f"{canonical_ticker}_{period}_{interval}.json"
+
+    cached_prices = None
+
+    # Read the local cache if it exists.
+    try:
+        data = json.loads(cache_file.read_text(encoding="utf-8"))
+
+        if isinstance(data, list) and data:
+            cached_prices = data
+            age = time.time() - cache_file.stat().st_mtime
+
+            if age < CACHE_TTL_SECONDS:
+                return cached_prices, "cache"
+
+    except (OSError, ValueError):
+        pass
+
+    # Download fresh data from Yahoo Finance.
+    try:
+        prices = _download_yahoo_prices(symbol, canonical_ticker, period, interval)
+    except Exception:
+        if cached_prices is not None:
+            return cached_prices, "cache"
+        raise
+
+    # Save the new data locally.
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(prices), encoding="utf-8")
+    except OSError:
+        pass
 
     return prices, "live"
