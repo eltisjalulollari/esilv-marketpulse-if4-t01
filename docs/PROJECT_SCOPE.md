@@ -1,5 +1,15 @@
 # Project scope
 
+## Team and roles
+
+| Member | Main part | Files |
+|---|---|---|
+| Eltisja Lulollari | Project setup and CI, then the data layer | `.github/workflows/`, `src/data/`, `data/` |
+| Loric Lefevre | Project scope, then the app and the dashboard | `docs/PROJECT_SCOPE.md`, `src/app/` |
+| Philippe Lopes Figueira | Calculations and tests, then the delivery | `src/analytics/`, `README.md`, `scripts/run.sh` |
+
+Each person writes the tests of their own part. Each task has one issue, one branch and one pull request, reviewed by another member.
+
 ## Question
 
 Did NVDA and MSFT do better or worse than the S&P 500 over the last year?
@@ -15,6 +25,13 @@ Did NVDA and MSFT do better or worse than the S&P 500 over the last year?
 - Period: 1 year
 - Frequency: daily
 - The Yahoo symbols are only used in `src/data/`. The rest of the code uses `NVDA`, `MSFT` and `SP500`.
+
+## Why these assets
+
+- NVDA and MSFT are two of the largest companies in the S&P 500, both in tech. It makes sense to compare them to the index they belong to.
+- They behaved quite differently, so the comparison is interesting: we expect NVDA to be much more volatile than MSFT.
+- The S&P 500 is the usual benchmark for large US stocks.
+- The three series are free on Yahoo Finance, with daily data.
 
 ## Data
 
@@ -56,3 +73,31 @@ The dashboard only reads the result of `build_market_snapshot()`. It does not ca
 - Yahoo is not an official API. It can be slow or return no data.
 - The Sharpe ratio uses a risk-free rate of 0, which is a simplification.
 - One year of data is short, so the results depend a lot on the period.
+
+## How to run and test
+
+The full commands will be in the README (issue #7). For now:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q
+ruff check .
+ruff format --check .
+```
+
+The CI runs the same checks on every pull request.
+
+## Backlog
+
+| Issue | Task | Developer | Reviewer |
+|---|---|---|---|
+| #1 | Project setup and CI | Eltisja | Loric |
+| #2 | Project scope (this document) | Loric | Eltisja |
+| #4 | Data layer: Yahoo, cache and sample CSV | Eltisja | Philippe |
+| #5 | App: snapshot and Dash dashboard | Loric | Philippe |
+| #6 | Analytics: base 100, return, volatility, Sharpe | Philippe | Eltisja |
+| #7 | Delivery: README, run.sh, tags and v1.0.0 | Philippe | Loric |
+
+Order: #1 and #2 first, then #4, #5 and #6 in parallel, then #7 at the end.
