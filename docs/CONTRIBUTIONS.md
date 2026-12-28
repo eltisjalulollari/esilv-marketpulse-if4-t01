@@ -4,14 +4,11 @@ Each person wrote their own section.
 
 ## Eltisja Lulollari
 
-- Started by setting up the project (issue #1, PR #3): created the folders, added the dependencies, configured Ruff and set up the GitHub Actions CI.
-- Worked on the data part (issue #4, PR #9): retrieved prices from Yahoo Finance for NVDA, MSFT and SP500, added a local cache and a CSV fallback.
-- Wrote unit tests to check the data retrieval, cache and offline fallback.
-- Had some issues with Anaconda and pytest, which I fixed by using python -m pytest. Also fixed Ruff errors after opening my PR.
-- Tested the three assets with real data and made sure all 5 local tests and both CI checks passed before merging.
-- Reviewed Loric's project scope (PR #8) and Philippe's analytics code (PR #10). Asked Loric to add some missing elements from the project requirements.
-- One limitation is that the offline CSV contains only 30 trading days instead of a full year.
-- Tested the full project on a clean clone on macOS with Python 3.14.8. Installed the dependencies, passed all 26 tests and Ruff checks, and successfully launched the dashboard with live data using scripts/run.sh.
+- Set up the project structure, dependencies, Ruff and GitHub Actions CI (issue #1, PR #3).
+- Built the data layer (issue #4, PR #9): Yahoo Finance prices, local cache, offline CSV and unit tests. Fixed a few Python environment and CI issues along the way.
+- Reviewed PR #8 (project scope) and PR #10 (analytics). Asked Loric to complete some missing project requirements.
+- Tested the project on a clean clone with Python 3.14.8. All 26 tests and Ruff checks passed, and the dashboard ran with live data.
+- Period return is calculated as the last price / first price - 1. One limitation is that the offline CSV only covers 30 trading days.
 
 ## Loric Lefevre
 
