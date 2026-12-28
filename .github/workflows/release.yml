@@ -1,6 +1,7 @@
 name: Release
 
-# Add a version tag after each merge on main, based on the PR titles:
+# After each merge on main, run the CI again. If it passes, add a version tag
+# based on the PR titles:
 #   feat: -> new minor version (v0.1.0 -> v0.2.0)
 #   fix:  -> new patch version (v0.1.0 -> v0.1.1)
 #   other types (docs:, test:, ci:, chore:) -> no tag
@@ -16,7 +17,11 @@ permissions:
 concurrency: release
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   tag:
+    needs: ci # no tag if lint or tests fail
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,5 +51,7 @@ jobs:
           fi
 
           echo "New tag: $next"
-          git tag "$next"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$next" -m "Release $next"
           git push origin "$next"
