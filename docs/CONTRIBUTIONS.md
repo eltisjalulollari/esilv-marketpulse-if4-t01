@@ -4,7 +4,14 @@ Each person wrote their own section.
 
 ## Eltisja Lulollari
 
-To be completed by Eltisja.
+- Started by setting up the project (issue #1, PR #3): created the folders, added the dependencies, configured Ruff and set up the GitHub Actions CI.
+- Worked on the data part (issue #4, PR #9): retrieved prices from Yahoo Finance for NVDA, MSFT and SP500, added a local cache and a CSV fallback.
+- Wrote unit tests to check the data retrieval, cache and offline fallback.
+- Had some issues with Anaconda and pytest, which I fixed by using python -m pytest. Also fixed Ruff errors after opening my PR.
+- Tested the three assets with real data and made sure all 5 local tests and both CI checks passed before merging.
+- Reviewed Loric's project scope (PR #8) and Philippe's analytics code (PR #10). Asked Loric to add some missing elements from the project requirements.
+- One limitation is that the offline CSV contains only 30 trading days instead of a full year.
+- Tested the full project on a clean clone on macOS with Python 3.14.8. Installed the dependencies, passed all 26 tests and Ruff checks, and successfully launched the dashboard with live data using scripts/run.sh.
 
 ## Loric Lefevre
 
