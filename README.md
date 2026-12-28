@@ -71,7 +71,7 @@ docs/             project scope
 
 ## Versions
 
-After each merge on `main`, a GitHub Action reads the PR titles and adds a tag: `feat:` gives a new minor version and `fix:` gives a new patch version. The final `v1.0.0` tag is added by hand.
+After each merge on `main`, a GitHub Action runs the CI again. If it passes, it reads the PR titles and adds a tag: `feat:` gives a new minor version and `fix:` gives a new patch version. The final `v1.0.0` tag is added by hand.
 
 ## Limits
 
