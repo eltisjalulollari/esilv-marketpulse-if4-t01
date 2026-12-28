@@ -1,3 +1,6 @@
+import pytest
+
+from src.app import snapshot as snapshot_module
 from src.app.dashboard import (
     create_app,
     format_percent,
@@ -82,3 +85,81 @@ def test_message_when_sample_data_is_used():
 def test_app_can_be_created():
     app = create_app(make_fake_snapshot())
     assert app.layout is not None
+
+
+# Tests for build_market_snapshot(). Yahoo is replaced by fake prices.
+
+FAKE_CLOSES = {
+    "NVDA": [100.0, 110.0, 120.0],
+    "MSFT": [100.0, 105.0, 110.0],
+    "SP500": [100.0, 102.0, 104.0],
+}
+FAKE_DATES = ["2026-01-02", "2026-01-05", "2026-01-06"]
+
+
+def make_rows(ticker, dates, closes):
+    rows = []
+    for date, close in zip(dates, closes):
+        rows.append(
+            {
+                "date": date,
+                "ticker": ticker,
+                "open": close,
+                "high": close,
+                "low": close,
+                "close": close,
+                "volume": 1000,
+            }
+        )
+    return rows
+
+
+def fake_fetch(symbol, canonical_ticker, period="1y", interval="1d"):
+    return make_rows(canonical_ticker, FAKE_DATES, FAKE_CLOSES[canonical_ticker]), "live"
+
+
+def test_snapshot_has_all_keys(monkeypatch):
+    monkeypatch.setattr(snapshot_module, "fetch_yahoo_prices", fake_fetch)
+    snapshot = snapshot_module.build_market_snapshot()
+    assert set(snapshot.keys()) == set(make_fake_snapshot().keys())
+
+
+def test_snapshot_values(monkeypatch):
+    monkeypatch.setattr(snapshot_module, "fetch_yahoo_prices", fake_fetch)
+    snapshot = snapshot_module.build_market_snapshot()
+    assert snapshot["source"] == "live"
+    assert snapshot["start"] == "2026-01-02"
+    assert snapshot["end"] == "2026-01-06"
+    assert snapshot["lookback"] == "1 year"
+    assert snapshot["returns"]["NVDA"] == pytest.approx(0.20)
+    assert snapshot["relative"]["NVDA"] == pytest.approx(0.20 - 0.04)
+    assert snapshot["base_100"]["MSFT"][-1]["value"] == pytest.approx(110.0)
+    assert snapshot["warnings"] == []
+    assert snapshot["dropped_rows"] == 0
+
+
+def test_snapshot_with_sample_data(monkeypatch):
+    def fake_fetch_sample(symbol, canonical_ticker, period="1y", interval="1d"):
+        rows, _ = fake_fetch(symbol, canonical_ticker)
+        if canonical_ticker == "MSFT":
+            return rows, "sample"
+        return rows, "live"
+
+    monkeypatch.setattr(snapshot_module, "fetch_yahoo_prices", fake_fetch_sample)
+    snapshot = snapshot_module.build_market_snapshot()
+    assert snapshot["source"] == "sample"
+    assert len(snapshot["warnings"]) == 1
+
+
+def test_snapshot_counts_dropped_rows(monkeypatch):
+    def fake_fetch_missing_date(symbol, canonical_ticker, period="1y", interval="1d"):
+        if canonical_ticker == "MSFT":
+            # MSFT has no price on 2026-01-05.
+            return make_rows("MSFT", ["2026-01-02", "2026-01-06"], [100.0, 110.0]), "live"
+        return fake_fetch(symbol, canonical_ticker)
+
+    monkeypatch.setattr(snapshot_module, "fetch_yahoo_prices", fake_fetch_missing_date)
+    snapshot = snapshot_module.build_market_snapshot()
+    # NVDA and SP500 each lose the date 2026-01-05.
+    assert snapshot["dropped_rows"] == 2
+    assert len(snapshot["base_100"]["NVDA"]) == 2
