@@ -79,7 +79,7 @@ def make_messages(snapshot):
     """List the messages to show to the user."""
     messages = list(snapshot["warnings"])
     if snapshot["source"] == "cache":
-        messages.append("Yahoo Finance did not answer, the cached data is used.")
+        messages.append("The data comes from the local cache, saved in data/cache.")
     if snapshot["source"] == "sample":
         messages.append("Yahoo Finance did not answer, the sample data is used.")
     if snapshot["dropped_rows"] > 0:

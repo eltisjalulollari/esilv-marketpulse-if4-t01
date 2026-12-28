@@ -82,6 +82,15 @@ def test_message_when_sample_data_is_used():
     assert "sample" in messages[0]
 
 
+def test_message_when_cache_is_used():
+    snapshot = make_fake_snapshot()
+    snapshot["source"] = "cache"
+    messages = make_messages(snapshot)
+    assert len(messages) == 1
+    assert "cache" in messages[0]
+    # The cache can be fresh, so we must not say that Yahoo failed.
+    assert "did not answer" not in messages[0]
+
 def test_app_can_be_created():
     app = create_app(make_fake_snapshot())
     assert app.layout is not None
