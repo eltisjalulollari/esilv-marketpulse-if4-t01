@@ -7,6 +7,11 @@ from pathlib import Path
 import yfinance as yf
 
 logger = logging.getLogger(__name__)
+YAHOO_SYMBOLS = {
+    "NVDA": "NVDA",
+    "MSFT": "MSFT",
+    "SP500": "^GSPC",
+}
 
 CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache"
 SAMPLE_FILE = Path(__file__).resolve().parents[2] / "data" / "sample" / "prices.csv"

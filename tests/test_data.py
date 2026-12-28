@@ -28,7 +28,7 @@ def test_live_data(monkeypatch, tmp_path):
 
     monkeypatch.setattr(provider.yf, "Ticker", Mock(return_value=fake_ticker))
 
-    prices, source = provider.fetch_yahoo_prices("^GSPC", "SP500")
+    prices, source = provider.fetch_yahoo_prices(provider.YAHOO_SYMBOLS["SP500"], "SP500")
 
     assert source == "live"
     assert len(prices) == 2
@@ -94,7 +94,7 @@ def test_sample_fallback(monkeypatch, tmp_path):
     for symbol, ticker in [
         ("NVDA", "NVDA"),
         ("MSFT", "MSFT"),
-        ("^GSPC", "SP500"),
+        (provider.YAHOO_SYMBOLS["SP500"], "SP500"),
     ]:
         prices, source = provider.fetch_yahoo_prices(symbol, ticker)
 
