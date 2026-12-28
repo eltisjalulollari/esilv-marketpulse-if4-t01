@@ -15,4 +15,7 @@ To be completed by Eltisja.
 
 ## Philippe Lopes Figueira
 
-To be completed by Philippe.
+- Built the analytics part (issue #6, PR #10): src/analytics/metrics.py aligns the dates and computes the base 100, the return, the volatility, the Sharpe ratio and the relative performance. The tests are in tests/test_analytics.py.
+- Did the delivery (issue #7, PR #12): README, scripts/run.sh and release.yml, which adds the version tags automatically.
+- After Loric's review, changed the release workflow so the tag is only created if the CI passes.
+- Reviewed PR #9 (data layer) and PR #11 (dashboard). On PR #11 I noticed that the cache message was wrong when the cache is still fresh.
