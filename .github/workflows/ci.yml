@@ -2,8 +2,9 @@ name: CI
 
 on:
   pull_request:
+  workflow_call: # lets release.yml run this file
   push:
-    branches: [main]
+    branches-ignore: [main] # on main, release.yml runs the CI
 
 permissions:
   contents: read

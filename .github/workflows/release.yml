@@ -1,0 +1,57 @@
+name: Release
+
+# After each merge on main, run the CI again. If it passes, add a version tag
+# based on the PR titles:
+#   feat: -> new minor version (v0.1.0 -> v0.2.0)
+#   fix:  -> new patch version (v0.1.0 -> v0.1.1)
+#   other types (docs:, test:, ci:, chore:) -> no tag
+# The final v1.0.0 tag is added by hand.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  tag:
+    needs: ci # no tag if lint or tests fail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # we need the full history and the tags
+
+      - name: Create the next tag
+        run: |
+          last=$(git tag --list 'v*.*.*' --merged HEAD --sort=-v:refname | head -n 1)
+
+          if [ -z "$last" ]; then
+            last="v0.0.0"
+            titles=$(git log --format=%s)
+          else
+            titles=$(git log --format=%s "$last..HEAD")
+          fi
+
+          IFS=. read -r major minor patch <<< "${last#v}"
+
+          if grep -qE '^feat(\(.+\))?:' <<< "$titles"; then
+            next="v$major.$((minor + 1)).0"
+          elif grep -qE '^fix(\(.+\))?:' <<< "$titles"; then
+            next="v$major.$minor.$((patch + 1))"
+          else
+            echo "No feat or fix since $last, no new tag."
+            exit 0
+          fi
+
+          echo "New tag: $next"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$next" -m "Release $next"
+          git push origin "$next"
