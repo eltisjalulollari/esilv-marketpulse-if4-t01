@@ -91,6 +91,7 @@ def test_message_when_cache_is_used():
     # The cache can be fresh, so we must not say that Yahoo failed.
     assert "did not answer" not in messages[0]
 
+
 def test_app_can_be_created():
     app = create_app(make_fake_snapshot())
     assert app.layout is not None
