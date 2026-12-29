@@ -22,6 +22,7 @@ jobs:
       - run: ruff format --check .
 
   tests:
+    needs: lint # run the tests only if lint passes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
