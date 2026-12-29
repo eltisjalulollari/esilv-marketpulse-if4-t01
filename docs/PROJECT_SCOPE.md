@@ -2,8 +2,8 @@
 
 - Repository: https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01
 - Group: IF4, group 1
-- Team contact: to be confirmed
-- Validation of the instruments and the index by the instructor: to be confirmed
+- Team contact: Eltisja Lulollari
+- Validation of the instruments and the index by the instructor: pending
 
 ## Team and roles
 
