@@ -159,6 +159,8 @@ def test_snapshot_with_sample_data(monkeypatch):
     snapshot = snapshot_module.build_market_snapshot()
     assert snapshot["source"] == "sample"
     assert len(snapshot["warnings"]) == 1
+    # The sample is short, so we must not say "1 year".
+    assert snapshot["lookback"] == "3 trading days"
 
 
 def test_snapshot_counts_dropped_rows(monkeypatch):
