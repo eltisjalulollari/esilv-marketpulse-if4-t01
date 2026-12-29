@@ -54,6 +54,12 @@ def build_market_snapshot(period="1y", interval="1d"):
         details = ", ".join(f"{name} {sources[name]}" for name in names)
         warnings.append(f"The assets do not all use the same source: {details}.")
 
+    # The sample file is much shorter than one year, so show its real length.
+    source = get_main_source(sources.values())
+    lookback = PERIOD_LABELS.get(period, period)
+    if source == "sample":
+        lookback = f"{len(aligned[BENCHMARK])} trading days"
+
     # 3. Compute the indicators.
     returns = {name: calculate_period_return(aligned[name]) for name in names}
     relative = {
@@ -63,8 +69,8 @@ def build_market_snapshot(period="1y", interval="1d"):
 
     return {
         "provider": "Yahoo Finance via yfinance",
-        "source": get_main_source(sources.values()),
-        "lookback": PERIOD_LABELS.get(period, period),
+        "source": source,
+        "lookback": lookback,
         "interval": INTERVAL_LABELS.get(interval, interval),
         "start": aligned[BENCHMARK][0]["date"],
         "end": aligned[BENCHMARK][-1]["date"],
