@@ -1,5 +1,10 @@
 # Project scope
 
+- Repository: https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01
+- Group: IF4, group 1
+- Team contact: Eltisja Lulollari
+- Validation of the instruments and the index by the instructor: pending
+
 ## Team and roles
 
 | Member | Main part | Files |
@@ -14,13 +19,15 @@ Each person writes the tests of their own part. Each task has one issue, one bra
 
 Did NVDA and MSFT do better or worse than the S&P 500 over the last year?
 
+The dashboard is for students or beginner investors who want to compare two well-known stocks with the market. It describes the past, it does not give advice.
+
 ## What we compare
 
-| Role | Name in the code | Yahoo symbol |
-|---|---|---|
-| Instrument | NVDA (Nvidia) | NVDA |
-| Instrument | MSFT (Microsoft) | MSFT |
-| Benchmark | SP500 (S&P 500) | ^GSPC |
+| Role | Name in the code | Yahoo symbol | Exchange | Link with the index |
+|---|---|---|---|---|
+| Instrument | NVDA (Nvidia) | NVDA | NASDAQ | In the S&P 500 |
+| Instrument | MSFT (Microsoft) | MSFT | NASDAQ | In the S&P 500 |
+| Benchmark | SP500 (S&P 500) | ^GSPC | Index, not traded directly | Reference |
 
 - Period: 1 year
 - Frequency: daily
@@ -41,9 +48,16 @@ Did NVDA and MSFT do better or worse than the S&P 500 over the last year?
 - If Yahoo does not answer, the app uses a small sample CSV in `data/sample/`.
 - The app always shows where the data comes from: `live`, `cache` or `sample`.
 
+### Closed days and missing dates
+
+- The three series follow the US market calendar, so weekends and US holidays have no row.
+- Rows with a missing price are removed when we download the data.
+- We only keep the dates that exist for the three series. A missing price is never filled, because an invented price would change the returns and the volatility.
+- The dashboard shows how many rows were removed.
+
 ## Indicators
 
-We only keep the dates that exist for the three series. Then, for each series:
+For each series, on the common dates:
 
 - Base 100: `close / first close * 100`. All lines start at 100, so we can compare them on one chart.
 - Return over the period: `last close / first close - 1`.
@@ -76,7 +90,7 @@ The dashboard only reads the result of `build_market_snapshot()`. It does not ca
 
 ## How to run and test
 
-The full commands will be in the README (issue #7). For now:
+The full procedure is in the [README](../README.md). In short:
 
 ```bash
 python -m venv .venv
@@ -85,19 +99,22 @@ pip install -r requirements.txt
 pytest -q
 ruff check .
 ruff format --check .
+bash scripts/run.sh
 ```
 
 The CI runs the same checks on every pull request.
 
 ## Backlog
 
+The acceptance criteria are in each issue.
+
 | Issue | Task | Developer | Reviewer |
 |---|---|---|---|
-| #1 | Project setup and CI | Eltisja | Loric |
-| #2 | Project scope (this document) | Loric | Eltisja |
-| #4 | Data layer: Yahoo, cache and sample CSV | Eltisja | Philippe |
-| #5 | App: snapshot and Dash dashboard | Loric | Philippe |
-| #6 | Analytics: base 100, return, volatility, Sharpe | Philippe | Eltisja |
-| #7 | Delivery: README, run.sh, tags and v1.0.0 | Philippe | Loric |
+| [#1](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/1) | Project setup and CI | Eltisja | Loric |
+| [#2](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/2) | Project scope (this document) | Loric | Eltisja |
+| [#4](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/4) | Data layer: Yahoo, cache and sample CSV | Eltisja | Philippe |
+| [#5](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/5) | App: snapshot and Dash dashboard | Loric | Philippe |
+| [#6](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/6) | Analytics: base 100, return, volatility, Sharpe | Philippe | Eltisja |
+| [#7](https://github.com/eltisjalulollari/esilv-marketpulse-if4-t01/issues/7) | Delivery: README, run.sh, tags and v1.0.0 | Philippe | Loric |
 
 Order: #1 and #2 first, then #4, #5 and #6 in parallel, then #7 at the end.
