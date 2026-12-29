@@ -109,7 +109,7 @@ FAKE_DATES = ["2026-01-02", "2026-01-05", "2026-01-06"]
 
 def make_rows(ticker, dates, closes):
     rows = []
-    for date, close in zip(dates, closes):
+    for date, close in zip(dates, closes, strict=True):
         rows.append(
             {
                 "date": date,
@@ -173,3 +173,14 @@ def test_snapshot_counts_dropped_rows(monkeypatch):
     # NVDA and SP500 each lose the date 2026-01-05.
     assert snapshot["dropped_rows"] == 2
     assert len(snapshot["base_100"]["NVDA"]) == 2
+
+
+def test_snapshot_without_common_dates(monkeypatch):
+    def fake_fetch_other_dates(symbol, canonical_ticker, period="1y", interval="1d"):
+        if canonical_ticker == "MSFT":
+            return make_rows("MSFT", ["2026-02-02"], [100.0]), "live"
+        return fake_fetch(symbol, canonical_ticker)
+
+    monkeypatch.setattr(snapshot_module, "fetch_yahoo_prices", fake_fetch_other_dates)
+    with pytest.raises(ValueError):
+        snapshot_module.build_market_snapshot()
