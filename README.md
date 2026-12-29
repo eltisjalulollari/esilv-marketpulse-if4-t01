@@ -12,6 +12,10 @@ The full project scope is in [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md).
 - A table with the return, the annual volatility, the Sharpe ratio and the performance relative to the index.
 - The period and the source of the data, with a message when the cache or the sample data is used.
 
+## Dashboard preview
+
+![MarketPulse dashboard](docs/dashboard.png)
+
 ## Installation
 
 You need Git and Python 3.12.
